@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code-Clock  </title>
+<style>
+  body, html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: #000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    overflow: hidden;
+    font-family: 'Courier New', monospace;
+  }
+
+  /* Animation: Reinschweben von oben */
+  @keyframes slideDown {
+    0% { opacity: 0; transform: translateY(-50px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  .animated-text {
+    color: red;
+    text-align: center;
+    font-weight: bold;
+    animation: slideDown 1s ease forwards;
+    margin-bottom: 10px;
+    letter-spacing: 2px;
+  }
+
+  .title { font-size: 36px; animation-delay: 0.3s; }
+  .subtitle { font-size: 32px; animation-delay: 0.8s; }
+  .duration { font-size: 28px; animation-delay: 1.3s; }
+
+  .clock-container {
+    position: relative;
+    width: 400px;
+    height: 400px;
+    margin-top: 20px;
+  }
+
+  .clock {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border: 8px solid #fff;
+    border-radius: 50%;
+    background: #000;
+    box-sizing: border-box;
+  }
+
+  .hand {
+    position: absolute;
+    width: 12px;
+    height: 180px;
+    background: #FF0000;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -100%) rotate(0deg);
+    transform-origin: 50% 100%;
+    border-radius: 6px;
+    transition: box-shadow 0.3s, background 0.3s;
+  }
+
+  .center {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: #fff;
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+  }
+
+  .number {
+    position: absolute;
+    color: #fff;
+    font-size: 24px;
+    font-family: Arial, sans-serif;
+    font-weight: bold;
+    user-select: none;
+  }
+
+  .num12 { top: 10px; left: 50%; transform: translateX(-50%); }
+  .num3 { top: 50%; right: 10px; transform: translateY(-50%); }
+  .num6 { bottom: 10px; left: 50%; transform: translateX(-50%); }
+  .num9 { top: 50%; left: 10px; transform: translateY(-50%); }
+
+  /* Partikel-Style für Explosion */
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 1;
+    transform: translate(0,0);
+    animation: explode 1.2s forwards;
+  }
+
+  @keyframes explode {
+    to {
+      transform: translate(var(--x), var(--y)) rotate(var(--rot)) scale(0.5);
+      opacity: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="animated-text title">Schulhof-Programmierung.de</div>
+<div class="animated-text subtitle">Code-Clock - Folge 1</div>
+<div class="animated-text duration">max. 5 Minuten</div>
+<div class="animated-text duration">Thema: Wenn du endlos viel Code hast...</div>
+
+<div class="clock-container">
+  <div class="clock" id="clock">
+    <div class="hand" id="hand"></div>
+    <div class="center"></div>
+    <div class="number num12">12</div>
+    <div class="number num3">3</div>
+    <div class="number num6">6</div>
+    <div class="number num9">9</div>
+  </div>
+</div>
+
+<script>
+const hand = document.getElementById('hand');
+const clock = document.getElementById('clock');
+
+// Dauer in Millisekunden (hier 10 Sekunden für Demo)
+const duration = 10 * 1000;
+const start = Date.now();
+
+// Countdown-Funktion
+function updateHand() {
+  const elapsed = Date.now() - start;
+  const progress = Math.min(elapsed / duration, 1);
+  const angle = progress * 360;
+  hand.style.transform = `translate(-50%, -100%) rotate(${angle}deg)`;
+
+  // Letzte 20% der Zeit: Zeiger glüht
+  if(progress > 0.8) {
+    hand.style.boxShadow = "0 0 40px orange";
+    hand.style.background = "orange";
+  }
+
+  if(progress < 1) {
+    requestAnimationFrame(updateHand);
+  } else {
+    explodeClock();
+  }
+}
+
+// Realistische Explosion der Uhr
+function explodeClock() {
+  const clockRect = clock.getBoundingClientRect();
+  clock.style.display = 'none'; // Uhr ausblenden
+
+  const particleCount = 150; // mehr Partikel für zerbrechende Uhr
+
+  for(let i=0; i<particleCount; i++){
+    const particle = document.createElement('div');
+    particle.className = 'particle';
+
+    // Zufälliger Startpunkt innerhalb der Uhr
+    const startX = Math.random() * clockRect.width;
+    const startY = Math.random() * clockRect.height;
+    particle.style.left = startX + 'px';
+    particle.style.top = startY + 'px';
+
+    // Zufällige Richtung & Distanz
+    const x = (Math.random() - 0.5) * 600 + 'px';
+    const y = (Math.random() - 0.5) * 600 + 'px';
+    const rot = Math.random() * 720 + 'deg';
+
+    // Unterschiedliche Größe für Splitter und Zeigerpartikel
+    const size = Math.random() * 6 + 2 + 'px';
+    particle.style.width = size;
+    particle.style.height = size;
+    particle.style.background = (Math.random() < 0.2 ? 'orange' : 'red'); // 20% Zeigerfarbe
+
+    particle.style.setProperty('--x', x);
+    particle.style.setProperty('--y', y);
+    particle.style.setProperty('--rot', rot);
+
+    clock.parentElement.appendChild(particle);
+
+    setTimeout(()=> particle.remove(), 1200); // Partikel nach 1.2s entfernen
+  }
+}
+
+updateHand();
+</script>
+
+</body>
+</html>
